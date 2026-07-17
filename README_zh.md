@@ -10,6 +10,7 @@
 - 函数库系统：`/neoos/lib/*.lua`，App 可通过 `api.neo.require("xxx")` 调用
 - 应用生态：内置 `App Store` + 本地仓库 `/neoos/repo` + 包管理器
 - 一行安装：`bootstrap.lua + manifest.lua` 远程拉取部署
+- 自动更新：开机自动检查更新并自动应用（可在 CMD/PowerShell 中开关）
 - 组网系统：自动识别有线/无线 modem，支持 DHCP 动态分配 IP
 - 可靠传输层：ACK/重传/离线缓存（重启后继续投递）
 - 共享算力：支持跨机器派发算式任务并回收结果
@@ -75,6 +76,17 @@ wget run https://your.host/neoos/bootstrap.lua https://your.host/neoos
 ```
 
 安装脚本会读取 `manifest.lua` 并自动拉取全部系统文件。
+
+## 自动更新
+
+- 一行安装后会自动写入更新通道到 `/neoos/update.db`
+- 系统启动时会自动检查远程 `manifest.lua`，发现新版本会自动更新并重启
+- 也可手动在 `CMD/PowerShell` 使用：
+  - `update check`
+  - `update apply`
+  - `update auto on`
+  - `update auto off`
+  - `update set <repo_raw_base_url>`
 
 ## 安装方法
 

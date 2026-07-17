@@ -24,7 +24,9 @@ function shellx.exec(state, api, cmdline)
 
   if cmd == "help" then
     println("help clear pwd ls cd apps open edit")
-    println("ip dhcp peers ps kill send sendr pinfo stats echo")
+    println("ip dhcp peers ps kill send sendr pinfo")
+    println("update check|apply|auto on|auto off|set <url>")
+    println("stats echo")
   elseif cmd == "clear" then
     state.lines = {}
   elseif cmd == "pwd" then
@@ -123,6 +125,50 @@ function shellx.exec(state, api, cmdline)
       end
     else
       println("network unavailable")
+    end
+  elseif cmd == "update" then
+    local updater = api.neo.require and api.neo.require("updater")
+    if not updater then
+      println("updater unavailable")
+    else
+      local sub = argv[2]
+      if sub == "check" then
+        local info, err = updater.check()
+        if not info then
+          println("check failed: " .. tostring(err))
+        else
+          println("current=" .. tostring(info.current) .. " remote=" .. tostring(info.remote))
+          println(info.hasUpdate and "update available" or "already latest")
+        end
+      elseif sub == "apply" then
+        local ok, res = updater.apply()
+        if ok then
+          println("updated to " .. tostring(res) .. ", rebooting...")
+          os.reboot()
+        else
+          println("update failed: " .. tostring(res))
+        end
+      elseif sub == "auto" then
+        if argv[3] == "on" then
+          local ok, err = updater.setAuto(true)
+          println(ok and "auto update enabled" or ("failed: " .. tostring(err)))
+        elseif argv[3] == "off" then
+          local ok, err = updater.setAuto(false)
+          println(ok and "auto update disabled" or ("failed: " .. tostring(err)))
+        else
+          println("usage: update auto <on|off>")
+        end
+      elseif sub == "set" then
+        local url = argv[3]
+        if not url then
+          println("usage: update set <repo_raw_base_url>")
+        else
+          local ok, err = updater.setChannel(url, true)
+          println(ok and ("channel set: " .. tostring(url)) or ("failed: " .. tostring(err)))
+        end
+      else
+        println("usage: update check|apply|auto on|auto off|set <url>")
+      end
     end
   elseif cmd == "ps" then
     local list = api.neo.listProcesses and api.neo.listProcesses() or {}

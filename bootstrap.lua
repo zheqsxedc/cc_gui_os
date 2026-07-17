@@ -1,5 +1,6 @@
 local args = { ... }
 local base = args[1]
+local UPDATE_CFG = "/neoos/update.db"
 
 if not http then
   print("HTTP API unavailable. Enable http in CC config.")
@@ -73,6 +74,21 @@ for i = 1, #manifest.files do
   h.write(data)
   h.close()
   print("OK  " .. rel)
+end
+
+do
+  ensureDir(fs.getDir(UPDATE_CFG))
+  local h = fs.open(UPDATE_CFG, "w")
+  if h then
+    h.write(textutils.serialize({
+      base = base,
+      auto = true,
+      lastVersion = tostring(manifest.version or "0.0.0"),
+      updatedAt = os.epoch and os.epoch("utc") or os.time(),
+    }))
+    h.close()
+    print("OK  /neoos/update.db")
+  end
 end
 
 print("Install complete. Run: reboot")

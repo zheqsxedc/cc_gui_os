@@ -864,6 +864,25 @@ ensureSystemLayout()
 loadIconLayout()
 
 do
+  local updater = loadNeoLib("updater")
+  if updater and updater.autoUpdate then
+    local okUpdate, result = pcall(updater.autoUpdate)
+    if okUpdate and type(result) == "table" and result.updated then
+      term.setBackgroundColor(colors.black)
+      term.setTextColor(colors.lime)
+      term.clear()
+      term.setCursorPos(1, 1)
+      print("NeoOS auto-updated to " .. tostring(result.toVersion or "new version"))
+      print("Rebooting...")
+      sleep(0.8)
+      os.reboot()
+    elseif okUpdate and type(result) == "table" and result.error then
+      setToast("Update check failed")
+    end
+  end
+end
+
+do
   local netLib = loadNeoLib("net")
   if netLib and type(netLib.create) == "function" then
     neoNet = netLib.create({

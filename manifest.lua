@@ -1,7 +1,9 @@
 return {
   name = "NeoOS",
-  version = "1.2.0",
+  version = "1.3.0",
   files = {
+    "manifest.lua",
+    "bootstrap.lua",
     "startup.lua",
     "install.lua",
 
@@ -32,6 +34,7 @@ return {
     "neoos/lib/net.lua",
     "neoos/lib/compute_service.lua",
     "neoos/lib/shellx.lua",
+    "neoos/lib/updater.lua",
 
     "neoos/repo/index.lua",
     "neoos/repo/apps/todo_plus.lua"
